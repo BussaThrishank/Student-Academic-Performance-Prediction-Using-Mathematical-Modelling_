@@ -1,9 +1,3 @@
-databases:
-  - name: student-performance-db
-    databaseName: student_analytics
-    user: student_analytics_user
-    plan: free
-
 services:
   - type: web
     name: student-performance-analytics
@@ -18,9 +12,7 @@ services:
       - key: FLASK_ENV
         value: production
       - key: DATABASE_URL
-        fromDatabase:
-          name: student-performance-db
-          property: connectionString
+        sync: false
       - key: SECRET_KEY
         generateValue: true
       - key: SERVE_FRONTEND
