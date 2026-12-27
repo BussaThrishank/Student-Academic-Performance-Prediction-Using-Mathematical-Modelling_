@@ -1,0 +1,41 @@
+student_id,student_name,department,branch,semester,section,attendance,internal_marks,assignment_marks,quiz_marks,previous_marks,final_marks
+HIST23001,Alumni Student 1,Computer Science,CSE,2,A,62.8,45.8,45.4,50.4,35.7,47.1
+HIST23002,Alumni Student 2,Computer Science,CSE,4,B,63.8,34.5,37.7,48.4,39.0,40.7
+HIST23003,Alumni Student 3,Information Technology,IT,6,A,72.2,98.0,100.0,87.8,96.0,94.5
+HIST23004,Alumni Student 4,Electronics,ECE,2,B,67.3,81.0,72.0,58.7,83.9,74.7
+HIST23005,Alumni Student 5,Mechanical,MECH,4,A,85.6,71.5,72.5,70.2,58.6,74.9
+HIST23006,Alumni Student 6,Computer Science,CSE,6,B,81.4,80.5,63.3,83.7,81.6,77.9
+HIST23007,Alumni Student 7,Computer Science,CSE,2,A,75.9,77.7,71.5,64.2,78.6,76.2
+HIST23008,Alumni Student 8,Information Technology,IT,4,B,72.0,68.7,70.4,65.3,68.0,73.7
+HIST23009,Alumni Student 9,Electronics,ECE,6,A,73.8,59.6,60.4,50.4,58.9,65.4
+HIST23010,Alumni Student 10,Mechanical,MECH,2,B,65.3,47.2,46.8,40.5,35.1,44.4
+HIST23011,Alumni Student 11,Computer Science,CSE,4,A,57.7,36.0,40.2,40.0,38.9,40.6
+HIST23012,Alumni Student 12,Computer Science,CSE,6,B,57.5,51.3,55.2,61.8,65.1,64.4
+HIST23013,Alumni Student 13,Information Technology,IT,2,A,69.9,98.0,100.0,97.3,96.0,100.0
+HIST23014,Alumni Student 14,Electronics,ECE,4,B,79.9,72.9,76.9,82.6,78.1,72.8
+HIST23015,Alumni Student 15,Mechanical,MECH,6,A,72.3,67.6,65.4,58.1,62.0,67.6
+HIST23016,Alumni Student 16,Computer Science,CSE,2,B,71.1,58.5,54.3,33.3,46.9,49.2
+HIST23017,Alumni Student 17,Computer Science,CSE,4,A,66.5,35.2,34.6,18.1,25.8,38.8
+HIST23018,Alumni Student 18,Information Technology,IT,6,B,75.7,73.7,66.5,65.8,63.2,68.9
+HIST23019,Alumni Student 19,Electronics,ECE,2,A,76.5,53.9,70.9,68.4,60.4,65.6
+HIST23020,Alumni Student 20,Mechanical,MECH,4,B,82.1,47.3,46.4,39.8,45.9,50.5
+HIST23021,Alumni Student 21,Computer Science,CSE,6,A,64.0,71.5,68.5,72.8,67.1,71.4
+HIST23022,Alumni Student 22,Computer Science,CSE,2,B,86.0,97.6,100.0,86.7,96.0,100.0
+HIST23023,Alumni Student 23,Information Technology,IT,4,A,83.7,64.4,58.4,58.5,56.3,64.2
+HIST23024,Alumni Student 24,Electronics,ECE,6,B,65.6,73.6,79.2,66.9,66.1,72.5
+HIST23025,Alumni Student 25,Mechanical,MECH,2,A,69.4,73.4,81.1,78.0,72.7,74.3
+HIST23026,Alumni Student 26,Computer Science,CSE,4,B,60.2,59.2,60.9,69.4,56.1,63.6
+HIST23027,Alumni Student 27,Computer Science,CSE,6,A,62.9,62.6,71.4,72.7,65.0,64.7
+HIST23028,Alumni Student 28,Information Technology,IT,2,B,56.6,31.9,36.7,31.0,28.9,37.3
+HIST23029,Alumni Student 29,Electronics,ECE,4,A,72.9,63.5,87.4,67.8,87.5,81.9
+HIST23030,Alumni Student 30,Mechanical,MECH,6,B,80.9,87.3,73.6,76.0,77.3,77.7
+HIST23031,Alumni Student 31,Computer Science,CSE,2,A,75.0,91.6,100.0,98.0,89.4,89.0
+HIST23032,Alumni Student 32,Computer Science,CSE,4,B,61.0,67.4,71.0,67.0,70.3,75.9
+HIST23033,Alumni Student 33,Information Technology,IT,6,A,74.5,77.2,87.8,79.5,84.7,86.5
+HIST23034,Alumni Student 34,Electronics,ECE,2,B,47.1,47.7,52.3,47.9,43.7,48.8
+HIST23035,Alumni Student 35,Mechanical,MECH,4,A,77.6,80.9,63.9,59.4,84.0,78.8
+HIST23036,Alumni Student 36,Computer Science,CSE,6,B,71.5,73.9,81.9,68.1,63.6,68.9
+HIST23037,Alumni Student 37,Computer Science,CSE,2,A,75.7,75.8,72.1,67.2,79.1,72.8
+HIST23038,Alumni Student 38,Information Technology,IT,4,B,61.1,48.1,64.8,44.2,59.7,54.7
+HIST23039,Alumni Student 39,Electronics,ECE,6,A,77.8,75.1,80.4,65.0,82.9,81.4
+HIST23040,Alumni Student 40,Mechanical,MECH,2,B,70.7,46.3,57.3,42.6,58.9,67.0
