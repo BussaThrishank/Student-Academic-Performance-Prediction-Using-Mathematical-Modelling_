@@ -154,6 +154,8 @@ CSV and Excel (`.xlsx`) uploads expect the following columns:
 
 ## 12. Installation & Running Instructions
 
+- **Auth & Access Control:** Public `/login` accepts **Sign In only** (public registration is disabled). Only a **Head** user (`role='head'`) can create or remove lecturer accounts via **Manage Lecturers** (`/lecturers`). Bootstrap the initial Head account via `HEAD_LECTURER_NAME`, `HEAD_LECTURER_EMAIL`, and `HEAD_LECTURER_PASSWORD` environment variables (or locally via `cd backend && .venv/bin/python create_head.py`).
+
 ### Backend Setup
 
 ```bash

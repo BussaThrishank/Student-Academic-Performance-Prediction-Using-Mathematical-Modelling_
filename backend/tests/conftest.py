@@ -1,6 +1,7 @@
 import pytest
 from app import create_app
-from app.extensions import db
+from app.extensions import bcrypt, db
+from app.models import Lecturer
 
 
 @pytest.fixture
@@ -21,14 +22,21 @@ def client(app):
 
 
 @pytest.fixture
-def auth_client(client):
+def auth_client(app, client):
+    with app.app_context():
+        pw_hash = bcrypt.generate_password_hash("HeadPassword123!").decode("utf-8")
+        head = Lecturer(
+            name="Prof. Head Lecturer",
+            email="head@college.edu",
+            password_hash=pw_hash,
+            role="head",
+        )
+        db.session.add(head)
+        db.session.commit()
+
     res = client.post(
-        "/api/auth/setup",
-        json={
-            "name": "Prof. Test Lecturer",
-            "email": "lecturer@college.edu",
-            "password": "StrongPassword123!",
-        },
+        "/api/auth/login",
+        json={"email": "head@college.edu", "password": "HeadPassword123!"},
     )
-    assert res.status_code == 201
+    assert res.status_code == 200
     return client

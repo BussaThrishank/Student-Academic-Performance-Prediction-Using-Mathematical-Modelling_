@@ -6,6 +6,7 @@ import { ToastProvider } from "./context/ToastContext";
 import AnalyticsPage from "./pages/AnalyticsPage";
 import BulkUploadPage from "./pages/BulkUploadPage";
 import DashboardPage from "./pages/DashboardPage";
+import LecturersPage from "./pages/LecturersPage";
 import LoginPage from "./pages/LoginPage";
 import ModelDetailsPage from "./pages/ModelDetailsPage";
 import PredictPage from "./pages/PredictPage";
@@ -30,6 +31,7 @@ export default function App() {
                 <Route path="/model" element={<ModelDetailsPage />} />
                 <Route path="/analytics" element={<AnalyticsPage />} />
                 <Route path="/reports" element={<ReportsPage />} />
+                <Route path="/lecturers" element={<LecturersPage />} />
               </Route>
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />

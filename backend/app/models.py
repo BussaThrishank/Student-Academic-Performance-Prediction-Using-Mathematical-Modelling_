@@ -15,6 +15,7 @@ class Lecturer(UserMixin, db.Model):
     name = db.Column(db.String(120), nullable=False)
     email = db.Column(db.String(180), unique=True, nullable=False, index=True)
     password_hash = db.Column(db.String(255), nullable=False)
+    role = db.Column(db.String(20), nullable=False, default="lecturer")  # 'head' or 'lecturer'
     created_at = db.Column(db.DateTime(timezone=True), default=utcnow, nullable=False)
 
     def to_dict(self):
@@ -22,6 +23,7 @@ class Lecturer(UserMixin, db.Model):
             "id": self.id,
             "name": self.name,
             "email": self.email,
+            "role": self.role,
             "created_at": self.created_at.isoformat() if self.created_at else None,
         }
 

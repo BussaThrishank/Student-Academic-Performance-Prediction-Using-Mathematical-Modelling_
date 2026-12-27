@@ -21,3 +21,9 @@ services:
         value: "true"
       - key: MAX_UPLOAD_SIZE_MB
         value: "5"
+      - key: HEAD_LECTURER_NAME
+        sync: false
+      - key: HEAD_LECTURER_EMAIL
+        sync: false
+      - key: HEAD_LECTURER_PASSWORD
+        sync: false

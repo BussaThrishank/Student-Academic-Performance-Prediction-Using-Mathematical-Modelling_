@@ -38,6 +38,11 @@ class Config:
     SERVE_FRONTEND = os.getenv("SERVE_FRONTEND", "false").lower() == "true"
     AUTO_SEED_DEMO = os.getenv("AUTO_SEED_DEMO", "false").lower() == "true"
 
+    # Optional Head/Admin bootstrap from environment variables (never hardcoded)
+    HEAD_LECTURER_NAME = os.getenv("HEAD_LECTURER_NAME", "Head of Department").strip()
+    HEAD_LECTURER_EMAIL = os.getenv("HEAD_LECTURER_EMAIL", "").strip().lower()
+    HEAD_LECTURER_PASSWORD = os.getenv("HEAD_LECTURER_PASSWORD", "")
+
 
 class DevelopmentConfig(Config):
     DEBUG = True

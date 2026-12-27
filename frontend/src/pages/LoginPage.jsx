@@ -1,18 +1,16 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Eye, EyeOff, GraduationCap, Lock, ShieldCheck } from "lucide-react";
+import { Eye, EyeOff, GraduationCap, Lock } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 
 export default function LoginPage() {
-  const { lecturer, needsSetup, loading, login, setupInitialLecturer } = useAuth();
+  const { lecturer, loading, login } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
 
-  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -27,34 +25,13 @@ export default function LoginPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
-
-    if (needsSetup) {
-      if (name.trim().length < 2) {
-        setError("Please enter your full name (at least 2 characters).");
-        return;
-      }
-      if (password.length < 8) {
-        setError("Password must be at least 8 characters long.");
-        return;
-      }
-      if (password !== confirmPassword) {
-        setError("Passwords do not match.");
-        return;
-      }
-    }
-
     setSubmitting(true);
     try {
-      if (needsSetup) {
-        await setupInitialLecturer(name.trim(), email.trim(), password);
-        toast.success("Lecturer account initialized. Welcome to Student Performance Analytics.");
-      } else {
-        await login(email.trim(), password, remember);
-        toast.success("Welcome back.");
-      }
+      await login(email.trim(), password, remember);
+      toast.success("Welcome back.");
       navigate("/", { replace: true });
     } catch (err) {
-      setError(err.userMessage || "Authentication failed. Please check your details.");
+      setError(err.userMessage || "Invalid email or password.");
     } finally {
       setSubmitting(false);
     }
@@ -88,25 +65,12 @@ export default function LoginPage() {
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
         <div className="rounded-2xl border border-slate-200 bg-white px-6 py-8 shadow-sm sm:px-10">
-          {needsSetup ? (
-            <div className="mb-6 rounded-xl border border-blue-200 bg-blue-50 p-3.5 text-xs text-blue-950 flex gap-2.5">
-              <ShieldCheck className="h-5 w-5 text-[#0f294a] shrink-0 mt-0.5" aria-hidden="true" />
-              <div>
-                <p className="font-semibold">First-Time Lecturer Setup</p>
-                <p className="mt-0.5 text-blue-900">
-                  No lecturer account exists yet. Create your secure lecturer administrator
-                  account to unlock the portal.
-                </p>
-              </div>
-            </div>
-          ) : (
-            <div className="mb-6">
-              <h2 className="text-lg font-bold text-slate-900">Lecturer Sign In</h2>
-              <p className="mt-1 text-xs text-slate-500">
-                Sign in with your authorized lecturer credentials.
-              </p>
-            </div>
-          )}
+          <div className="mb-6">
+            <h2 className="text-lg font-bold text-slate-900">Lecturer Sign In</h2>
+            <p className="mt-1 text-xs text-slate-500">
+              Sign in with your lecturer credentials. Only the Head can create new lecturer accounts.
+            </p>
+          </div>
 
           {error && (
             <div
@@ -118,25 +82,6 @@ export default function LoginPage() {
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
-            {needsSetup && (
-              <div>
-                <label htmlFor="lecturer-name" className="block text-sm font-medium text-slate-700 mb-1">
-                  Lecturer Full Name
-                </label>
-                <input
-                  id="lecturer-name"
-                  name="name"
-                  type="text"
-                  autoComplete="name"
-                  required
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Dr. Rajesh Kumar"
-                  className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#0f294a] focus:outline-none focus:ring-2 focus:ring-[#0f294a]/20"
-                />
-              </div>
-            )}
-
             <div>
               <label htmlFor="email" className="block text-sm font-medium text-slate-700 mb-1">
                 Institutional Email
@@ -182,66 +127,34 @@ export default function LoginPage() {
                 id="password"
                 name="password"
                 type={showPassword ? "text" : "password"}
-                autoComplete={needsSetup ? "new-password" : "current-password"}
-                minLength={needsSetup ? 8 : undefined}
+                autoComplete="current-password"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder={needsSetup ? "At least 8 characters" : "Enter your password"}
+                placeholder="Enter your password"
                 className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#0f294a] focus:outline-none focus:ring-2 focus:ring-[#0f294a]/20"
               />
             </div>
 
-            {needsSetup && (
-              <div>
-                <label
-                  htmlFor="confirm-password"
-                  className="block text-sm font-medium text-slate-700 mb-1"
-                >
-                  Confirm Password
-                </label>
-                <input
-                  id="confirm-password"
-                  name="confirm_password"
-                  type={showPassword ? "text" : "password"}
-                  autoComplete="new-password"
-                  minLength={8}
-                  required
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="Re-enter password"
-                  className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#0f294a] focus:outline-none focus:ring-2 focus:ring-[#0f294a]/20"
-                />
-              </div>
-            )}
-
-            {!needsSetup && (
-              <div className="flex items-center gap-2">
-                <input
-                  id="remember"
-                  type="checkbox"
-                  checked={remember}
-                  onChange={(e) => setRemember(e.target.checked)}
-                  className="h-4 w-4 rounded border-slate-300 accent-[#0f294a]"
-                />
-                <label htmlFor="remember" className="text-xs text-slate-600">
-                  Keep lecturer session active
-                </label>
-              </div>
-            )}
+            <div className="flex items-center gap-2">
+              <input
+                id="remember"
+                type="checkbox"
+                checked={remember}
+                onChange={(e) => setRemember(e.target.checked)}
+                className="h-4 w-4 rounded border-slate-300 accent-[#0f294a]"
+              />
+              <label htmlFor="remember" className="text-xs text-slate-600">
+                Keep lecturer session active
+              </label>
+            </div>
 
             <button
               type="submit"
               disabled={submitting}
               className="mt-2 w-full rounded-lg bg-[#0f294a] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#163a66] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f294a] disabled:opacity-60 transition"
             >
-              {submitting
-                ? needsSetup
-                  ? "Creating Lecturer Account..."
-                  : "Signing In..."
-                : needsSetup
-                ? "Initialize Lecturer Account"
-                : "Sign In"}
+              {submitting ? "Signing In..." : "Sign In"}
             </button>
           </form>
         </div>

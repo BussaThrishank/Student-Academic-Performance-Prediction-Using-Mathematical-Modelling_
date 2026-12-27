@@ -9,6 +9,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  ShieldCheck,
   Sigma,
   Upload,
   Users,
@@ -28,11 +29,15 @@ const NAV_ITEMS = [
 ];
 
 export default function Layout() {
-  const { lecturer, logout } = useAuth();
+  const { lecturer, isHead, logout } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const navItems = isHead
+    ? [...NAV_ITEMS, { to: "/lecturers", label: "Manage Lecturers", icon: ShieldCheck }]
+    : NAV_ITEMS;
 
   useEffect(() => {
     setMobileOpen(false);
@@ -55,7 +60,7 @@ export default function Layout() {
 
   const renderNavLinks = () => (
     <nav aria-label="Main navigation" className="flex-1 space-y-1 px-3 py-4">
-      {NAV_ITEMS.map((item) => {
+      {navItems.map((item) => {
         const Icon = item.icon;
         return (
           <NavLink
@@ -189,7 +194,7 @@ export default function Layout() {
 
           <div className="flex items-center gap-3">
             <span className="hidden md:inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">
-              Lecturer: {lecturer?.name}
+              {isHead ? "Head" : "Lecturer"}: {lecturer?.name}
             </span>
           </div>
         </header>

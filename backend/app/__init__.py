@@ -1,6 +1,7 @@
 import os
 from pathlib import Path
 from flask import Flask, jsonify, send_from_directory
+from sqlalchemy import inspect, text
 from werkzeug.exceptions import HTTPException, RequestEntityTooLarge
 
 from .config import config_by_name
@@ -81,6 +82,8 @@ def create_app(config_name: str | None = None) -> Flask:
 
     with app.app_context():
         db.create_all()
+        _ensure_lecturer_role_schema()
+        _bootstrap_head_lecturer(app)
         if app.config.get("AUTO_SEED_DEMO"):
             from seed_demo import seed_demo_data
             seed_demo_data(app=app)
@@ -100,3 +103,43 @@ def create_app(config_name: str | None = None) -> Flask:
             return send_from_directory(str(dist_dir), "index.html")
 
     return app
+
+
+def _ensure_lecturer_role_schema():
+    """Safely add role column to existing SQLite databases and ensure a head exists if lecturers already exist."""
+    inspector = inspect(db.engine)
+    if "lecturers" in inspector.get_table_names():
+        cols = {c["name"] for c in inspector.get_columns("lecturers")}
+        if "role" not in cols:
+            db.session.execute(
+                text("ALTER TABLE lecturers ADD COLUMN role VARCHAR(20) NOT NULL DEFAULT 'lecturer'")
+            )
+            db.session.commit()
+
+        if Lecturer.query.filter_by(role="head").count() == 0:
+            first_lecturer = Lecturer.query.order_by(Lecturer.id.asc()).first()
+            if first_lecturer:
+                first_lecturer.role = "head"
+                db.session.commit()
+
+
+def _bootstrap_head_lecturer(app: Flask):
+    """Create the initial Head account from environment variables if configured and not yet present."""
+    email = app.config.get("HEAD_LECTURER_EMAIL", "")
+    password = app.config.get("HEAD_LECTURER_PASSWORD", "")
+    name = app.config.get("HEAD_LECTURER_NAME", "Head of Department") or "Head of Department"
+
+    if not email or not password:
+        return
+
+    existing = Lecturer.query.filter_by(email=email).first()
+    if existing:
+        if existing.role != "head":
+            existing.role = "head"
+            db.session.commit()
+        return
+
+    pw_hash = bcrypt.generate_password_hash(password).decode("utf-8")
+    head = Lecturer(name=name, email=email, password_hash=pw_hash, role="head")
+    db.session.add(head)
+    db.session.commit()

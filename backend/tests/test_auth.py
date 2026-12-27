@@ -1,6 +1,11 @@
+from app.extensions import bcrypt, db
+from app.models import Lecturer
+
+
 def test_unauthorized_access_blocked(client):
     for endpoint in [
         "/api/auth/me",
+        "/api/auth/lecturers",
         "/api/students",
         "/api/analytics/overview",
         "/api/model/status",
@@ -10,55 +15,80 @@ def test_unauthorized_access_blocked(client):
         assert res.status_code == 401
 
 
-def test_setup_and_login_flow(client):
-    # Initially needs setup
-    res = client.get("/api/auth/setup-status")
-    assert res.status_code == 200
-    assert res.get_json()["needs_setup"] is True
+def test_public_signup_disabled_and_head_only_lecturer_creation(app, client):
+    # Setup-status reports public registration is disabled
+    status = client.get("/api/auth/setup-status")
+    assert status.status_code == 200
+    assert status.get_json()["public_registration"] is False
 
-    # Setup fails with short password
-    bad = client.post(
+    # Public /setup endpoint must always be forbidden
+    public_setup = client.post(
         "/api/auth/setup",
-        json={"name": "Dr. A", "email": "dr.a@college.edu", "password": "123"},
+        json={"name": "Random User", "email": "rand@college.edu", "password": "Password123!"},
     )
-    assert bad.status_code == 400
+    assert public_setup.status_code == 403
 
-    # Valid initial lecturer setup
-    ok = client.post(
-        "/api/auth/setup",
-        json={"name": "Dr. A", "email": "dr.a@college.edu", "password": "SecurePass!99"},
+    # Bootstrap Head directly in DB (simulating env var or create_head.py)
+    with app.app_context():
+        pw_hash = bcrypt.generate_password_hash("HeadPass123!").decode("utf-8")
+        db.session.add(
+            Lecturer(name="Dr. Head", email="head@college.edu", password_hash=pw_hash, role="head")
+        )
+        db.session.commit()
+
+    # Invalid login fails
+    assert (
+        client.post(
+            "/api/auth/login", json={"email": "head@college.edu", "password": "wrong"}
+        ).status_code
+        == 401
     )
-    assert ok.status_code == 201
-    assert ok.get_json()["lecturer"]["email"] == "dr.a@college.edu"
 
-    # Second setup attempt must be forbidden
-    second = client.post(
-        "/api/auth/setup",
-        json={"name": "Hacker", "email": "hack@college.edu", "password": "SecurePass!99"},
+    # Head login succeeds
+    login_res = client.post(
+        "/api/auth/login", json={"email": "head@college.edu", "password": "HeadPass123!"}
     )
-    assert second.status_code == 403
+    assert login_res.status_code == 200
+    assert login_res.get_json()["lecturer"]["role"] == "head"
 
-    # /me returns authenticated lecturer
-    me = client.get("/api/auth/me")
-    assert me.status_code == 200
-    assert me.get_json()["lecturer"]["name"] == "Dr. A"
+    # Head creates a new lecturer account
+    create_lec = client.post(
+        "/api/auth/lecturers",
+        json={
+            "name": "Prof. Meera",
+            "email": "meera@college.edu",
+            "password": "LecturerPass123!",
+        },
+    )
+    assert create_lec.status_code == 201
+    new_id = create_lec.get_json()["lecturer"]["id"]
+    assert create_lec.get_json()["lecturer"]["role"] == "lecturer"
 
-    # Logout clears session
-    out = client.post("/api/auth/logout")
-    assert out.status_code == 200
-    assert client.get("/api/auth/me").status_code == 401
+    # Head can list lecturers
+    listed = client.get("/api/auth/lecturers")
+    assert listed.status_code == 200
+    assert len(listed.get_json()["lecturers"]) == 2
 
-    # Invalid password login fails
-    bad_login = client.post(
+    # Logout Head and log in as regular lecturer
+    assert client.post("/api/auth/logout").status_code == 200
+    lec_login = client.post(
         "/api/auth/login",
-        json={"email": "dr.a@college.edu", "password": "WrongPassword"},
+        json={"email": "meera@college.edu", "password": "LecturerPass123!"},
     )
-    assert bad_login.status_code == 401
+    assert lec_login.status_code == 200
+    assert lec_login.get_json()["lecturer"]["role"] == "lecturer"
 
-    # Valid login succeeds
-    good_login = client.post(
-        "/api/auth/login",
-        json={"email": "dr.a@college.edu", "password": "SecurePass!99"},
+    # Regular lecturer CANNOT list, create, or delete lecturer accounts (403)
+    assert client.get("/api/auth/lecturers").status_code == 403
+    assert (
+        client.post(
+            "/api/auth/lecturers",
+            json={
+                "name": "Unauthorized",
+                "email": "unauth@college.edu",
+                "password": "Password123!",
+            },
+        ).status_code
+        == 403
     )
-    assert good_login.status_code == 200
-    assert client.get("/api/auth/me").status_code == 200
+    assert client.delete(f"/api/auth/lecturers/{new_id}").status_code == 403
