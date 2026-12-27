@@ -77,3 +77,20 @@ def test_ml_training_equation_and_prediction(auth_client):
     hist_train = auth_client.post("/api/model/train", json={"dataset_type": "historical"})
     assert hist_train.status_code == 201
     assert hist_train.get_json()["model"]["is_demo_model"] is False
+
+    # Verify model survives ephemeral disk loss via DB model_blob
+    from pathlib import Path
+    from app.models import ModelHistory
+    active = ModelHistory.query.filter_by(is_active=True).first()
+    Path(active.model_path).unlink(missing_ok=True)
+    blob_pred = auth_client.post(
+        "/api/predictions/predict",
+        json={
+            "attendance": 85,
+            "internal_marks": 80,
+            "assignment_marks": 82,
+            "quiz_marks": 78,
+            "previous_marks": 76,
+        },
+    )
+    assert blob_pred.status_code == 201

@@ -106,9 +106,10 @@ def create_app(config_name: str | None = None) -> Flask:
 
 
 def _ensure_lecturer_role_schema():
-    """Safely add role column to existing SQLite databases and ensure a head exists if lecturers already exist."""
+    """Safely add missing columns on existing SQLite databases without dropping records."""
     inspector = inspect(db.engine)
-    if "lecturers" in inspector.get_table_names():
+    table_names = set(inspector.get_table_names())
+    if "lecturers" in table_names:
         cols = {c["name"] for c in inspector.get_columns("lecturers")}
         if "role" not in cols:
             db.session.execute(
@@ -121,6 +122,15 @@ def _ensure_lecturer_role_schema():
             if first_lecturer:
                 first_lecturer.role = "head"
                 db.session.commit()
+
+    if "model_history" in table_names:
+        m_cols = {c["name"] for c in inspector.get_columns("model_history")}
+        if "model_blob" not in m_cols:
+            col_type = "BYTEA" if db.engine.dialect.name == "postgresql" else "BLOB"
+            db.session.execute(
+                text(f"ALTER TABLE model_history ADD COLUMN model_blob {col_type}")
+            )
+            db.session.commit()
 
 
 def _bootstrap_head_lecturer(app: Flask):

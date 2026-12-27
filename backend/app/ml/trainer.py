@@ -110,6 +110,7 @@ def train_regression_model(
         "trained_at": now.isoformat(),
     }
     joblib.dump(artifact, model_file)
+    model_blob = model_file.read_bytes()
 
     # Deactivate prior models and save new active model
     ModelHistory.query.update({ModelHistory.is_active: False})
@@ -127,6 +128,7 @@ def train_regression_model(
         intercept=intercept,
         coefficients_json=json.dumps(coefficients_dict),
         model_path=str(model_file),
+        model_blob=model_blob,
         is_active=True,
     )
     db.session.add(history)

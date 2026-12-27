@@ -249,6 +249,7 @@ class ModelHistory(db.Model):
     intercept = db.Column(db.Float, nullable=False)
     coefficients_json = db.Column(db.Text, nullable=False)
     model_path = db.Column(db.String(255), nullable=False)
+    model_blob = db.Column(db.LargeBinary, nullable=True)
     trained_at = db.Column(db.DateTime(timezone=True), default=utcnow, nullable=False)
     is_active = db.Column(db.Boolean, default=False, nullable=False, index=True)
 

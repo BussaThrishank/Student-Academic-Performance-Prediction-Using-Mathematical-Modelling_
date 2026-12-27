@@ -1,3 +1,4 @@
+import io
 from pathlib import Path
 import joblib
 import pandas as pd
@@ -22,12 +23,23 @@ def load_active_artifact():
             "No trained prediction model is active. Train a model in the Model Details page first."
         )
     model_path = Path(record.model_path)
-    if not model_path.exists():
-        raise ModelNotTrainedError(
-            f"Model artifact for version {record.model_version} could not be found on disk. Please retrain the model."
-        )
-    artifact = joblib.load(model_path)
-    return record, artifact
+    if model_path.exists():
+        artifact = joblib.load(model_path)
+        return record, artifact
+
+    # Fallback: restore/load serialized artifact from permanent database blob after container restarts
+    if record.model_blob:
+        try:
+            model_path.parent.mkdir(parents=True, exist_ok=True)
+            model_path.write_bytes(record.model_blob)
+        except OSError:
+            pass
+        artifact = joblib.load(io.BytesIO(record.model_blob))
+        return record, artifact
+
+    raise ModelNotTrainedError(
+        f"Model artifact for version {record.model_version} could not be found. Please retrain the model."
+    )
 
 
 def predict_single(inputs: dict, allow_demo: bool = True) -> dict:
